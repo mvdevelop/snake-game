@@ -231,20 +231,21 @@ describe('tetrisLogic', () => {
 
   describe('lock-out / game over', () => {
     it('sets gameover when the spawned piece collides on entry', () => {
-      // Fill the spawn area (top 6 rows) so a freshly-spawned piece cannot
-      // fit, but keep the bottom clear so the current piece can lock.
+      // Block the spawn area (rows 0-5) while leaving column 9 empty, so
+      // no row is *complete* (complete rows would clear and reopen the
+      // spawn area). The next piece's spawn then collides → gameover.
       let s = fresh();
       const board = createBoard();
       for (let r = 0; r < 6; r++) {
-        for (let c = 0; c < COLS; c++) {
+        for (let c = 0; c < COLS - 1; c++) {
           board[r][c] = 'I';
         }
       }
       // An O-piece resting on the floor — a legal lock position.
       s = { ...s, board, current: { type: 'O', row: 18, col: 4, rotation: 0 }, status: 'playing' };
 
-      // lockPiece clears lines, advances the queue and spawns the next piece
-      // into the filled top area → collision → gameover.
+      // lockPiece locks the O, advances the queue and spawns the next piece
+      // into the blocked top area → collision → gameover.
       const result = lockPiece(s);
       expect(result.status).toBe('gameover');
     });
