@@ -30,7 +30,7 @@ export const GAMES: readonly GameMeta[] = [
     icon: '🔢',
     category: 'turnbased',
     tagline: 'Puzzles 9×9 gerados em tempo real.',
-    availability: 'comingSoon',
+    availability: 'available',
   },
   {
     slug: 'chess',
