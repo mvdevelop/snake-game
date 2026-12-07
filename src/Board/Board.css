@@ -10,6 +10,32 @@
   flex: 1;
   padding: 88px 24px 40px;
   gap: 24px;
+
+  /*
+   * Tabuleiro fluido: escala conforme a viewport, mantendo a proporção
+   * em qualquer tela (grande ou pequena), com limites para não ficar
+   * nem gigante nem minúsculo.
+   *  - min: nunca menor que 18px por célula
+   *  - valor preferido: menor entre "largura disponível" e "altura disponível"
+   *  - max: nunca maior que 34px por célula
+   *
+   *  (100vw - 48px) = espaço horizontal livre (24px de padding em cada lado)
+   *  (100dvh - 260px) = espaço vertical livre (navbar + header de pontuação
+   *                     + gaps + controles de toque quando visíveis + paddings)
+   *  Dividido por 15 = tamanho do tabuleiro (BOARD_SIZE)
+   */
+  /* 100vh como fallback; navegadores que não suportam 100dvh ignoram
+     a segunda declaração e mantêm a primeira. */
+  --board-cell-size: clamp(
+    18px,
+    min(calc((100vw - 48px) / 15), calc((100vh - 260px) / 15)),
+    34px
+  );
+  --board-cell-size: clamp(
+    18px,
+    min(calc((100vw - 48px) / 15), calc((100dvh - 260px) / 15)),
+    34px
+  );
 }
 
 /* ---- Score Header ---- */
@@ -72,13 +98,12 @@
 }
 
 .board__row {
-  height: 28px;
   display: flex;
 }
 
 .board__cell {
-  width: 28px;
-  height: 28px;
+  width: var(--board-cell-size);
+  height: var(--board-cell-size);
   outline: 1px solid var(--border-color);
   display: inline-block;
   transition: background var(--transition-fast);
@@ -185,19 +210,13 @@
 /* RESPONSIVE                                    */
 /* ============================================= */
 
+/* Em telas bem pequenas, o tamanho do tabuleiro já é controlado
+   pela variável fluida --board-cell-size; aqui só ajustamos
+   espaçamentos e dimensões de texto para caber com conforto. */
 @media (max-width: 500px) {
-  .board__row {
-    height: 22px;
-  }
-
-  .board__cell {
-    width: 22px;
-    height: 22px;
-  }
-
   .game-page__score {
-    min-width: 100px;
-    padding: 10px 20px;
+    min-width: 96px;
+    padding: 10px 16px;
   }
 
   .game-page__score-value {
