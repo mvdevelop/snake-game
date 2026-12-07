@@ -47,7 +47,9 @@ export const SnakeGame: React.FC = () => {
   useEffect(() => {
     const input = new InputManager({ lastDirection: 'RIGHT', mode: 'realtime' });
     inputRef.current = input;
-    const unsubscribe = input.subscribe(({ direction }) => handleDirectionRef.current(direction));
+    const unsubscribe = input.subscribe(({ direction }) => {
+      if (direction) handleDirectionRef.current(direction);
+    });
     return () => {
       unsubscribe();
       input.destroy();
@@ -180,7 +182,8 @@ export const SnakeGame: React.FC = () => {
       </div>
 
       <p className="snake-hint">
-        Velocidade atual: {Math.round(1000 / interval)} passos/s (base {Math.round(1000 / BASE_INTERVAL_MS)}/s)
+        Velocidade atual: {Math.round(1000 / interval)} passos/s (base{' '}
+        {Math.round(1000 / BASE_INTERVAL_MS)}/s)
       </p>
     </GameShell>
   );

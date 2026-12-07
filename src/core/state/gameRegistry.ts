@@ -22,7 +22,7 @@ export const GAMES: readonly GameMeta[] = [
     icon: '🧱',
     category: 'realtime',
     tagline: 'Encaixe as peças e limpe as linhas.',
-    availability: 'comingSoon',
+    availability: 'available',
   },
   {
     slug: 'sudoku',

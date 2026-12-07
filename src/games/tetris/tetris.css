@@ -1,0 +1,94 @@
+/* Tetris-specific styles: arena, canvas, overlays, action buttons. */
+
+.tetris-arena {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.tetris-canvas {
+  /* Responsive: scale down on small screens, keep the drawing crisp. */
+  max-width: 100%;
+  height: auto;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-accent);
+  border-radius: 8px;
+  box-shadow: 0 0 40px var(--primary-glow);
+}
+
+.tetris-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  animation: fade-in 0.3s ease-out;
+}
+
+.tetris-overlay__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.tetris-overlay__text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  max-width: 300px;
+}
+
+.tetris-overlay .ui-btn {
+  margin-top: 12px;
+}
+
+/* Quick action row (hold / rotate / hard drop / pause) under the board */
+.tetris-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.tetris-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tetris-actions button:hover {
+  color: var(--text-primary);
+  border-color: var(--border-accent);
+  background: var(--bg-card-hover);
+}
+
+.tetris-actions button:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 480px) {
+  .tetris-canvas {
+    border-radius: 6px;
+  }
+}

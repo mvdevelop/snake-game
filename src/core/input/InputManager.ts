@@ -1,13 +1,20 @@
 import type { Direction, GameCategory } from '../types';
 import { oppositeDirection } from '../utils/grid';
 
+export type InputSource = 'keyboard' | 'touch' | 'virtualpad';
+
 /**
- * A normalised direction event emitted by the InputManager.
+ * A normalised input event emitted by the InputManager.
+ *
+ * - `action` is the logical action: one of `'up' | 'down' | 'left' | 'right'`
+ *   or a custom string a game registered (e.g. `'rotateCw'`, `'hardDrop'`).
+ * - `direction` is set whenever the action maps to a cardinal direction
+ *   (kept for consumers that only care about movement, e.g. Snake).
  */
 export interface InputEvent {
-  direction: Direction;
-  /** Which source produced the event — useful for analytics/debug. */
-  source: 'keyboard' | 'touch' | 'virtualpad';
+  action: string;
+  direction: Direction | null;
+  source: InputSource;
   /** Normalised timestamp (ms). */
   at: number;
 }
@@ -15,11 +22,11 @@ export interface InputEvent {
 export type InputListener = (event: InputEvent) => void;
 
 /**
- * Key bindings normalised to a `Direction`.
+ * Built-in key bindings normalised to a direction action.
  * - Arrow keys (primary)
  * - WASD (common alternate layout)
  */
-const KEY_MAP: Record<string, Direction> = {
+const KEY_TO_DIRECTION: Record<string, Direction> = {
   ArrowUp: 'UP',
   ArrowDown: 'DOWN',
   ArrowLeft: 'LEFT',
@@ -34,48 +41,77 @@ const KEY_MAP: Record<string, Direction> = {
   D: 'RIGHT',
 };
 
+const DIRECTION_ACTIONS = new Set(['up', 'down', 'left', 'right']);
+
 /** Minimum swipe displacement (px) before a touch counts as a direction. */
 const MIN_SWIPE_DISTANCE = 24;
+
+export interface InputManagerOptions {
+  lastDirection?: Direction;
+  mode?: GameCategory;
+  /** When false, no global keydown listener is installed. Default: true. */
+  enableKeyboard?: boolean;
+  /**
+   * Extra / overriding key bindings. Values are action strings:
+   * `'up' | 'down' | 'left' | 'right'` (directional) or any custom action
+   * (`'rotateCw'`, `'hardDrop'`, `'hold'`, `'pause'`, ...).
+   * Custom bindings take precedence over the built-in arrow/WASD map.
+   */
+  extraKeyMap?: Record<string, string>;
+  /**
+   * When true, a 180° reversal of the last direction is swallowed
+   * (snake-style). Default: true for `realtime`, false for `turnbased`.
+   */
+  reverseGuard?: boolean;
+}
 
 /**
  * Centralised input abstraction.
  *
  * Normalises keyboard, swipe gestures and a virtual D-pad into a single
- * `Direction` event stream, and (for real-time games) suppresses the
- * classic "reverse into your own neck" 180° turn.
+ * event stream. Real-time games get the 180° "reverse into your own neck"
+ * guard; turn-based or non-directional games can disable it and register
+ * arbitrary key → action bindings.
  *
  * Usage:
- *   const input = new InputManager({ lastDirection: 'RIGHT', mode: 'realtime' });
- *   const unsubscribe = input.subscribe(({ direction }) => setDirection(direction));
- *   // ... mount a swipe handler or virtual pad that calls input.direction('UP')
- *   // cleanup:
- *   unsubscribe();
- *   input.destroy();
+ * ```ts
+ * const input = new InputManager({
+ *   lastDirection: 'RIGHT',
+ *   mode: 'realtime',
+ *   extraKeyMap: { z: 'rotateCw', ' ': 'hardDrop' },
+ * });
+ * const unsubscribe = input.subscribe((ev) => handleAction(ev.action));
+ * // virtual pad / own controls:
+ * input.direction('UP');
+ // ...
+ * unsubscribe();
+ * input.destroy();
+ * ```
  */
 export class InputManager {
   private listeners = new Set<InputListener>();
   private lastDirection: Direction;
   private mode: GameCategory;
+  private reverseGuard: boolean;
+  private extraKeyMap: Record<string, string>;
   private boundKeyDown: (e: KeyboardEvent) => void;
 
-  // Swipe tracking (per-element)
+  // Swipe tracking
   private swipeStart: { x: number; y: number } | null = null;
 
-  constructor(options?: {
-    lastDirection?: Direction;
-    mode?: GameCategory;
-    enableKeyboard?: boolean;
-  }) {
+  constructor(options?: InputManagerOptions) {
     this.lastDirection = options?.lastDirection ?? 'RIGHT';
     this.mode = options?.mode ?? 'realtime';
+    this.extraKeyMap = options?.extraKeyMap ?? {};
+    this.reverseGuard = options?.reverseGuard ?? this.mode === 'realtime';
     this.boundKeyDown = (e) => this.handleKeyDown(e);
 
     if (options?.enableKeyboard !== false) {
-      window.addEventListener('keydown', this.boundKeyDown, { passive: true });
+      window.addEventListener('keydown', this.boundKeyDown, { passive: false });
     }
   }
 
-  /** Subscribe to normalised direction events. Returns an unsubscribe fn. */
+  /** Subscribe to normalised input events. Returns an unsubscribe fn. */
   subscribe(listener: InputListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -85,8 +121,8 @@ export class InputManager {
    * Emit a direction (from a virtual pad or your own control surface).
    * Routes through the same 180° guard as keyboard input.
    */
-  direction(direction: Direction, source: InputEvent['source'] = 'virtualpad'): void {
-    this.emit(direction, source);
+  direction(direction: Direction, source: InputSource = 'virtualpad'): void {
+    this.emit({ action: direction.toLowerCase(), direction, source });
   }
 
   /** Set the current "last direction" so the reverse guard stays accurate. */
@@ -94,7 +130,7 @@ export class InputManager {
     this.lastDirection = direction;
   }
 
-  /** Switch between real-time (with 180° guard) and turn-based modes. */
+  /** Switch between real-time and turn-based modes. */
   setGameCategory(category: GameCategory): void {
     this.mode = category;
   }
@@ -123,13 +159,15 @@ export class InputManager {
       return; // likely a tap, not a swipe
     }
 
-    let dir: Direction;
-    if (Math.abs(deltaX) > Math.abs(deltaY)) {
-      dir = deltaX > 0 ? 'RIGHT' : 'LEFT';
-    } else {
-      dir = deltaY > 0 ? 'DOWN' : 'UP';
-    }
-    this.emit(dir, 'touch');
+    const dir: Direction =
+      Math.abs(deltaX) > Math.abs(deltaY)
+        ? deltaX > 0
+          ? 'RIGHT'
+          : 'LEFT'
+        : deltaY > 0
+          ? 'DOWN'
+          : 'UP';
+    this.emit({ action: dir.toLowerCase(), direction: dir, source: 'touch' });
   }
 
   /** Remove all listeners and the global keydown handler. */
@@ -140,21 +178,40 @@ export class InputManager {
 
   // --- internal ---
 
-  private handleKeyDown(e: KeyboardEvent): void {
-    const direction = KEY_MAP[e.key];
-    if (!direction) return;
-    // Prevent the browser from scrolling on arrow / space keys.
-    if (direction === 'UP' || direction === 'DOWN') e.preventDefault();
-    this.emit(direction, 'keyboard');
+  /** Resolve a key press to an action string, or null when unmapped. */
+  private actionFor(e: KeyboardEvent): string | null {
+    const custom = this.extraKeyMap[e.key];
+    if (custom) return custom;
+    const dir = KEY_TO_DIRECTION[e.key];
+    return dir ? dir.toLowerCase() : null;
   }
 
-  private emit(direction: Direction, source: InputEvent['source']): void {
-    // Real-time games: block the 180° reversal into the snake's neck.
-    if (this.mode === 'realtime' && direction === oppositeDirection(this.lastDirection)) {
-      return;
+  private handleKeyDown(e: KeyboardEvent): void {
+    const action = this.actionFor(e);
+    if (!action) return;
+
+    if (DIRECTION_ACTIONS.has(action)) {
+      const dir = action.toUpperCase() as Direction;
+      // Real-time games: block the 180° reversal into the neck.
+      if (this.reverseGuard && dir === oppositeDirection(this.lastDirection)) {
+        return;
+      }
+      // Stop arrow keys / space from scrolling the page.
+      if (dir === 'UP' || dir === 'DOWN') e.preventDefault();
+      this.lastDirection = dir;
+      this.emit({ action, direction: dir, source: 'keyboard' });
+    } else {
+      // Custom actions (rotate, hard drop, hold, pause, ...) — swallow keys
+      // that would scroll the page.
+      if (e.key === ' ' || e.key.startsWith('Arrow') || e.key === 'Escape') {
+        e.preventDefault();
+      }
+      this.emit({ action, direction: null, source: 'keyboard' });
     }
-    this.lastDirection = direction;
-    const event: InputEvent = { direction, source, at: performance.now() };
-    this.listeners.forEach((listener) => listener(event));
+  }
+
+  private emit(event: Omit<InputEvent, 'at'>): void {
+    const full: InputEvent = { ...event, at: performance.now() };
+    this.listeners.forEach((listener) => listener(full));
   }
 }
