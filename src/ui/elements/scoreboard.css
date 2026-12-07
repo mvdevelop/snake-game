@@ -1,0 +1,65 @@
+.scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+}
+
+.scoreboard__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 100px;
+  padding: 10px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.scoreboard__item--best {
+  border-color: var(--border-accent);
+}
+
+.scoreboard__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.scoreboard__value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.scoreboard__item--best .scoreboard__value {
+  color: var(--primary);
+}
+
+.scoreboard__item--stat {
+  min-width: 84px;
+}
+
+.scoreboard__item--stat .scoreboard__value {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 500px) {
+  .scoreboard {
+    gap: 8px;
+  }
+
+  .scoreboard__item {
+    min-width: 84px;
+    padding: 8px 14px;
+  }
+
+  .scoreboard__value {
+    font-size: 1.25rem;
+  }
+}

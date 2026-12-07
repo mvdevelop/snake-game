@@ -1,6 +1,7 @@
 {
-  "short_name": "Snake Game",
-  "name": "Snake Game | MvDev",
+  "short_name": "RetroArcade",
+  "name": "RetroArcade Hub | MvDev",
+  "description": "Plataforma de jogos clássicos — Snake, Tetris, Sudoku e Xadrez.",
   "icons": [
     {
       "src": "favicon.ico",

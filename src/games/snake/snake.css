@@ -1,0 +1,63 @@
+/* Snake game-specific styles (board, overlays, hint). */
+
+.snake-arena {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.snake-canvas {
+  /* Responsive: fill available width up to 400px, keep 1:1 aspect. */
+  width: min(90vw, 400px);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-accent);
+  border-radius: 8px;
+  box-shadow: 0 0 40px var(--primary-glow);
+  image-rendering: pixelated;
+}
+
+.snake-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  animation: fade-in 0.3s ease-out;
+}
+
+.snake-overlay__title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.snake-overlay__text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  max-width: 260px;
+}
+
+.snake-overlay .ui-btn {
+  margin-top: 12px;
+}
+
+.snake-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}

@@ -1,0 +1,91 @@
+.virtual-pad {
+  padding: 16px 0 8px;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  display: none; /* hidden on desktop */
+}
+
+/* Show on touch-capable devices and small screens */
+@media (hover: none) and (pointer: coarse) {
+  .virtual-pad,
+  .virtual-pad--touch-only {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .virtual-pad,
+  .virtual-pad--touch-only {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+/* Force-hidden variant only when the user explicitly asked for it off */
+.virtual-pad--force-hidden {
+  display: none !important;
+}
+
+.virtual-pad__dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(3, 56px);
+  gap: 4px;
+}
+
+.vp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.vp-btn:active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  transform: scale(0.92);
+}
+
+.vp-btn--up {
+  grid-column: 2;
+  grid-row: 1;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.vp-btn--left {
+  grid-column: 1;
+  grid-row: 2;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.vp-btn--center {
+  grid-column: 2;
+  grid-row: 2;
+  opacity: 0.4;
+  border-style: dashed;
+  cursor: default;
+}
+
+.vp-btn--right {
+  grid-column: 3;
+  grid-row: 2;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.vp-btn--down {
+  grid-column: 2;
+  grid-row: 3;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
