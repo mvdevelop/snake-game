@@ -38,7 +38,7 @@ export const GAMES: readonly GameMeta[] = [
     icon: '♞',
     category: 'turnbased',
     tagline: 'Jogue contra a IA ou um amigo no mesmo aparelho.',
-    availability: 'comingSoon',
+    availability: 'available',
   },
 ] as const;
 

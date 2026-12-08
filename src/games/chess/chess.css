@@ -1,0 +1,261 @@
+/* Chess — DOM board styling, toolbar, captured pieces, overlays. */
+
+.chess-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+/* ---- Toolbar: segmented controls ---- */
+
+.chess-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.chess-seg {
+  display: flex;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 3px;
+}
+
+.chess-seg__btn {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chess-seg__btn--active {
+  color: #fff;
+  background: var(--primary);
+}
+
+/* ---- Turn / material readout ---- */
+
+.chess-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(92vw, 460px);
+}
+
+.chess-status__turn {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.chess-status__material {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+}
+
+/* ---- Board ---- */
+
+.chess-board-area {
+  position: relative;
+  width: min(92vw, 460px);
+}
+
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--border-accent);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 40px var(--primary-glow);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.chess-square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chess-square--light {
+  background: #ebecd2;
+}
+
+.chess-square--dark {
+  background: #779556;
+}
+
+.chess-square--last {
+  box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 0.55);
+}
+
+.chess-square--selected {
+  box-shadow: inset 0 0 0 3px var(--primary);
+  background: var(--primary-light);
+}
+
+.chess-square--checked {
+  box-shadow: inset 0 0 0 3px var(--danger);
+}
+
+.chess-piece {
+  font-size: clamp(1.2rem, 6vw, 2rem);
+  line-height: 1;
+  z-index: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+.chess-piece--w {
+  color: #fafafa;
+}
+
+.chess-piece--b {
+  color: #1c1c1c;
+}
+
+/* Destination hints: ring on empty squares, fat ring on captures. */
+.chess-dest {
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.45);
+}
+
+.chess-dest--capture {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: transparent;
+  border: 3px solid rgba(239, 68, 68, 0.7);
+}
+
+/* ---- Overlay on game end ---- */
+
+.chess-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  animation: fade-in 0.3s ease-out;
+  z-index: 2;
+}
+
+.chess-overlay__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.chess-overlay__text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.9rem;
+}
+
+.chess-overlay__score {
+  margin: 2px 0 0;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.chess-overlay .ui-btn {
+  margin-top: 12px;
+}
+
+/* ---- Captured pieces ---- */
+
+.chess-captured {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(92vw, 460px);
+  min-height: 20px;
+}
+
+.chess-captured__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.chess-captured__label {
+  color: var(--text-muted);
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.chess-captured__glyphs {
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+}
+
+/* ---- Controls ---- */
+
+.chess-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.chess-action {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chess-action:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--border-accent);
+  background: var(--bg-card-hover);
+}
+
+.chess-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

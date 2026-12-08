@@ -61,7 +61,6 @@ src/
 - [x] Fase 0 — Fundação (Vite + core + UI Kit + CI)
 - [x] Fase 1 — Snake em canvas sobre o core
 - [x] Fase 2 — Tetris (SRS + 7-bag + ghost/hold, canvas)
-- [ ] Fase 2 — Tetris
-- [ ] Fase 3 — Sudoku
-- [ ] Fase 4 — Xadrez (IA minimax α-β)
+- [x] Fase 3 — Sudoku (geração com solução única, DOM)
+- [x] Fase 4 — Xadrez (IA minimax α-β + quiescência, DOM)
 - [ ] Fase 5 — Polish, PWA, E2E

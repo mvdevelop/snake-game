@@ -13,11 +13,15 @@ const TetrisGame = lazy(() =>
 const SudokuGame = lazy(() =>
   import('@games/sudoku/SudokuGame').then((m) => ({ default: m.SudokuGame })),
 );
+const ChessGame = lazy(() =>
+  import('@games/chess/ChessGame').then((m) => ({ default: m.ChessGame })),
+);
 
 const GAME_COMPONENTS: Record<string, React.LazyExoticComponent<React.FC>> = {
   snake: SnakeGame,
   tetris: TetrisGame,
   sudoku: SudokuGame,
+  chess: ChessGame,
 };
 
 /**
